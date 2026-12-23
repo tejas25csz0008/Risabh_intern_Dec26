@@ -32,6 +32,7 @@ pipeline_logs_100/complete_pipeline.log
 
 # Copyrighted Research Papers & Personal Files
 *.pdf
+*.pptx
 WhatsApp Image*.jpeg
 ~$*.xlsx
 .DS_Store

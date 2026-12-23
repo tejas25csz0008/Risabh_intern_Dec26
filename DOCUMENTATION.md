@@ -736,4 +736,3 @@ Sample record from `exports/dkie_blocks_layoutlm.jsonl`:
 2. **Conversation 2 — "Product Back Label Annotation Guide":** Attached 13-page PDF export *(origin URL in PDF header: `https://gemini.google.com/app/a99a680124097bb7`; shared link `https://share.gemini.google/srqEcZvarrxi` did not render publicly during retrieval)*
 3. **PLBR Paper:** [PLBR_A_Semi-Supervised_Document_Key_Information_Extraction_via_Pseudo-Labeling_Bias_Rectification (1).pdf](PLBR_A_Semi-Supervised_Document_Key_Information_Extraction_via_Pseudo-Labeling_Bias_Rectification%20%281%29.pdf) — Guo et al., *IEEE TKDE*, Vol. 36, No. 12, Dec 2024, pp. 9025–9036.
 4. **SRE Paper:** [1-s2.0-S0306457325002766-main.pdf](1-s2.0-S0306457325002766-main.pdf) — Guo et al., *Information Processing & Management*, Vol. 63, 2026, 104335.
-5. **Presentation:** [PLBR_Research_Presentation.pptx](PLBR_Research_Presentation.pptx)
