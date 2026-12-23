@@ -35,5 +35,7 @@ pipeline_logs_100/complete_pipeline.log
 *.pptx
 WhatsApp Image*.jpeg
 ~$*.xlsx
+Dataset_Image_URL_Results.xlsx
+Dataset_Ebay155_Results.xlsx
 .DS_Store
 Thumbs.db

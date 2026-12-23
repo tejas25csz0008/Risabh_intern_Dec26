@@ -42,7 +42,7 @@ flowchart LR
 | `block_editor.py` | Stage 1.5: Local web review studio (`http://127.0.0.1:8765`) & Stage 2 exporter |
 | `autocheck.py` | Track A: Full-resolution RGB pixel similarity verification against Excel URLs |
 | `docs/images/` | Curated progression & case-study images (2.77 MB) |
-| `Dataset_*.xlsx` | Track A input sheet and verified output workbooks |
+| `Dataset_Image_URL_.xlsx`, `Dataset_final_Results.xlsx` | Track A input sheet and final verified output workbook |
 | `pipeline_logs_100/` | `03_first100` Stage 0 summary & outlier queue |
 
 *Raw datasets (`01/`–`03/`), zip archives, `.venv_local/`, bulk JSON/image outputs, large exports, copyrighted research PDFs, and personal files are excluded via `.gitignore`.*
