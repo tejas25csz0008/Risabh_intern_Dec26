@@ -26,8 +26,7 @@ All file counts, CLI flags, thresholds, metrics, and schemas below have been cro
 6. [Operational Runbooks (Windows PowerShell 5.1)](#6-operational-runbooks-windows-powershell-51)
 7. [Data Schemas & Workspace Inventory](#7-data-schemas--workspace-inventory)
 8. [Troubleshooting, Gotchas & Known Workspace State](#8-troubleshooting-gotchas--known-workspace-state)
-9. [Standalone / Auxiliary Scripts](#9-standalone--auxiliary-scripts)
-10. [Sources & References](#10-sources--references)
+9. [Sources & References](#9-sources--references)
 
 ---
 
@@ -706,7 +705,6 @@ Sample record from `exports/dkie_blocks_layoutlm.jsonl`:
 | [specialist_blocks_pipeline.py](specialist_blocks_pipeline.py) *(1,309 lines)* | `extract_dedup_lines`, `group_into_visual_rows`, `attach_pixel_features`, `detect_cv_dividers`, `is_table_value_column`, `split_panels_2d`, **`VisionSpecialistSuite`** (`predict_crop`, `unload`), **`MultilingualNLISplitter`** (`classify_snippets`, `unload`), `prune_noise_with_pictures`, `extract_locked_tables`, `layout_same_prob`, `has_horiz_rule_between`, `segment_prose_with_vision_and_nli`, `xy_cut_order_blocks`, `compute_oriented_box`, `save_compare_strip`, `run_chunk_two_phase` |
 | [block_editor.py](block_editor.py) *(1,160 lines)* | `compute_oriented_box`, `redraw_preview`, `compute_anomaly_score`, `export_downstream_datasets`, **`BlockEditorHandler`** (`do_GET`, `do_POST`, `_collect_raw_lines`) |
 | [autocheck.py](autocheck.py) *(108 lines)* | `compare_pixels_full_res`, `compare_row`, `main` |
-| [autoannotate.py](autoannotate.py) *(223 lines)* | `ImageAnnotation` (Pydantic), `create_client`, `annotate_image`, `build_exif_bytes`, `save_exif_metadata`, `save_png_metadata`, `process_folder` |
 
 ---
 
@@ -732,13 +730,7 @@ Sample record from `exports/dkie_blocks_layoutlm.jsonl`:
 
 ---
 
-## 9. Standalone / Auxiliary Scripts
-
-- **[autoannotate.py](autoannotate.py)** *(present in workspace, outside the two conversations)*: A standalone batch image-tagging utility using `google-genai` (`gemini-3.5-flash-lite`, requires `GEMINI_API_KEY`) that generates structured Pydantic metadata (`caption`, `category`, `tags`, `objects`) for images in `03/` and embeds them into EXIF (`ImageDescription`, `XPKeywords`, `UserComment`) or PNG `tEXt` chunks inside `annotated_03/` with exponential backoff and resume support. Not part of the offline 2-phase DKIE block pipeline.
-
----
-
-## 10. Sources & References
+## 9. Sources & References
 
 1. **Conversation 1 — "Comparing Image Files":** `https://share.gemini.google/IzxMNvWkqOI9` *(also displayed as `https://share.gemini.google/81v44kx04Pjd`; Dec 14, 2026, 12 turns)*
 2. **Conversation 2 — "Product Back Label Annotation Guide":** Attached 13-page PDF export *(origin URL in PDF header: `https://gemini.google.com/app/a99a680124097bb7`; shared link `https://share.gemini.google/srqEcZvarrxi` did not render publicly during retrieval)*

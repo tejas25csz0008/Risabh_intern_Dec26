@@ -41,7 +41,6 @@ flowchart LR
 | `specialist_blocks_pipeline.py` | Stage 1: OpenCV panelizer, Table-Transformer (`no_timm`), Docling Heron/Egret & FP32 mDeBERTa-v3 NLI |
 | `block_editor.py` | Stage 1.5: Local web review studio (`http://127.0.0.1:8765`) & Stage 2 exporter |
 | `autocheck.py` | Track A: Full-resolution RGB pixel similarity verification against Excel URLs |
-| `autoannotate.py` | Standalone Gemini EXIF/PNG tagging utility |
 | `docs/images/` | Curated progression & case-study images (2.77 MB) |
 | `Dataset_*.xlsx` | Track A input sheet and verified output workbooks |
 | `pipeline_logs_100/` | `03_first100` Stage 0 summary & outlier queue |
