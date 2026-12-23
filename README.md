@@ -38,6 +38,38 @@ flowchart TD
 
 ---
 
+## Deep Dive: Track A — Inside `autocheck.py`
+
+Track A runs **independently** of the OCR/DKIE pipeline to verify that each local product photo matches its recorded online `Source URL` in `Dataset_Image_URL_.xlsx`.
+
+```mermaid
+flowchart LR
+    ROW["Excel Row (Filename, Source URL)"] --> CHK{"URL & local file exist?"}
+    CHK -- No --> MISS["Log Missing URL / Missing Local File"]
+    CHK -- Yes --> LOAD["Load local + HTTP bytes into RAM (OpenCV full-res color)"]
+    LOAD --> RES["If sizes differ: upscale smaller (cv2.INTER_CUBIC)"]
+    RES --> DIFF["float32 mean |img1 - img2| across RGB channels"]
+    DIFF --> SCORE["Similarity (%) >= 50.0 -> Match + Status"]
+```
+
+1. **Load & Slice (`main`):** Reads sheet `Dataset` from `Dataset_Image_URL_.xlsx`, locates `START_FILENAME` (`"Amazon_1.jpg"`), and slices from that row onward (`df.loc[matches[0]:]`).
+2. **Pre-Download Validation (`compare_row`):** Immediately returns `Missing URL` if `Source URL` is blank/`NaN`, or `Missing Local File` if the `.jpg` is absent in `IMAGES_FOLDER` (`./03`)—avoiding wasted network calls.
+3. **Full-Resolution In-Memory Loading:**
+   - Local file: `cv2.imread(..., cv2.IMREAD_COLOR)` at native resolution.
+   - Online image: `requests.get()` with a desktop Chrome `User-Agent` header and `TIMEOUT = 20` s, streamed straight into RAM via `np.frombuffer(..., np.uint8)` + `cv2.imdecode(..., cv2.IMREAD_COLOR)` (no temp files written to disk).
+   - Unreadable images are logged cleanly as `Unreadable Local Image` or `Unreadable Online Image`.
+4. **Full-Res RGB Pixel Comparison (`compare_pixels_full_res`):**
+   - **Never downscales:** When dimensions differ, the smaller image is bicubic-upscaled (`cv2.INTER_CUBIC`) to `(max(w1, w2), max(h1, h2))`.
+   - Converts both images to `np.float32` (preventing `uint8` wrap-around on subtraction) and scores mean absolute difference across all 3 color channels:
+     $$\text{Similarity (\%)} = \left(1 - \frac{\text{mean}(|\text{img}_1 - \text{img}_2|)}{255.0}\right) \times 100$$
+   - Marks `Match (>=50%) = True` when `Similarity (%) >= THRESHOLD` (`50.0`).
+5. **Parallel Execution & Export:** Runs `MAX_WORKERS = 10` threads via `ThreadPoolExecutor` with a `tqdm` progress bar. Per-row `try/except` catches network failures (`Download Error: <Type>`) and processing errors (`Processing Error: <Type>`) without crashing the batch, appends `Similarity (%)`, `Match (>=50%)`, and `Status`, saves `Dataset_final_Results.xlsx`, and prints status counts.
+6. **Why full-res pixel diff over SHA-256 or `phash`?** E-commerce sites re-encode/resize images (breaking exact SHA-256 byte matches), while `phash` shrinks images to `32×32` (losing fine text/label edits and clustering unrelated images near 45%–55%). Close the output Excel file before running to avoid `PermissionError` file locks.
+
+**Verified `Dataset_final_Results.xlsx` breakdown (919 rows):** `OK`: **697** (**693 `TRUE`** ≥50%, **4 `FALSE`** <50% · min `36.73%`, median `86.68%`, mean `84.98%`, max `100.00%`) · `Missing URL`: **193** · `HTTPError`: **13** · `InvalidSchema`: **9** · `Unreadable Online Image`: **4** · `MissingSchema`: **2** · `ConnectionError`: **1**.
+
+---
+
 ## Deep Dive: Stage 0 — Multi-Phase OCR Internals (`run_complete_pipeline.py`)
 
 Stage 0 produces the **immutable OCR pool** using **OpenCV + RapidOCR (DBNet + SVTR via ONNX Runtime) + Paddle PP-DocLayout**. Every photo passes through six internal phases:
