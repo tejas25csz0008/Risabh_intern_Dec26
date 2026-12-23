@@ -1,0 +1,10 @@
+{
+  "generated_at_utc": "2026-12-21T16:03:06.803227+00:00",
+  "total_annotated_images": 100,
+  "total_blocks_extracted": 928,
+  "avg_blocks_per_image": 9.28,
+  "dewarped_images_count": 13,
+  "zero_block_images": 0,
+  "flagged_for_review_count": 3,
+  "review_queue_file": "C:\\Users\\Asus\\OneDrive\\Desktop\\iit ropar internship\\pipeline_logs_100\\review_queue.jsonl"
+}

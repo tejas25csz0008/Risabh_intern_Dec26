@@ -1,0 +1,39 @@
+# Python / Virtual Environments
+.venv_local/
+ls_env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.env
+
+# Archives & Large Raw / Generated Datasets
+*.zip
+01/
+02/
+03/
+03_first100/
+final_blocks_images/
+final_blocks_json/
+specialist_blocks_images/
+specialist_blocks_json/
+raw_ocr_100_images/
+raw_ocr_100_json/
+specialist_blocks_100_images/
+specialist_blocks_100_json/
+final_100/
+compare_specialist/
+exports/
+annotated_03/
+
+# Large Logs & Runtime Artifacts
+pipeline_logs/
+pipeline_logs_100/complete_pipeline.log
+*.tmp
+.github/modernize/
+
+# Copyrighted Research Papers & Personal Files
+*.pdf
+WhatsApp Image*.jpeg
+~$*.xlsx
+.DS_Store
+Thumbs.db

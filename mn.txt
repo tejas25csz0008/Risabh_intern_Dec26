@@ -1,0 +1,46 @@
+Raw Product Photos (03\ — 923 images)
+          │
+          ▼
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │ STAGE 0: Local High-Res OCR Extraction (run_complete_pipeline.py)   │
+  │  • EXIF rotation fix + 2-Stage Zoomed CLAHE RapidOCR                │
+  │  • Output: final_blocks_json\ (verbatim lines + 4-pt pixel polygons)│
+  └───────────────────────────────┬─────────────────────────────────────┘
+                                  │  (Discards old flawed block boxes;
+                                  │   keeps ONLY raw deduplicated lines)
+                                  ▼
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │ STAGE 1: 5-Specialist Automated Block Grouping                      │
+  │          (specialist_blocks_pipeline.py — RTX 2050, 2-Phase GPU)    │
+  │                                                                     │
+  │  PHASE 1 — Vision Specialists (~1.2 GB peak VRAM, then unloaded)    │
+  │   1. OpenCV Physics: LAB colors, dividers, 2D panel/2-bottle split  │
+  │   2. Docling Heron-101 (RT-DETRv2) + Egret-XLarge (D-FINE):         │
+  │        visual layout boundaries + Picture/flag/icon noise filter    │
+  │   3. Microsoft Table-Transformer (PubTables-1M):                    │
+  │        locks Nutrition/Supplement tables + detached values/footnotes│
+  │                                                                     │
+  │  PHASE 2 — Language Specialist (loaded after VRAM is cleared)       │
+  │   4. Multilingual mDeBERTa-v3 NLI (100 languages, FP32):            │
+  │        splits tightly stacked prose sections on functional shifts   │
+  │                                                                     │
+  │  ASSEMBLY: XY-Cut reading order + oriented 4-pt rotated boxes       │
+  │  • Output: specialist_blocks_json\ + specialist_blocks_images\      │
+  └───────────────────────────────┬─────────────────────────────────────┘
+                                  │
+                                  ▼
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │ STAGE 1.5: Human-in-the-Loop Outlier Review (block_editor.py)       │
+  │  • Local web studio (http://127.0.0.1:8765)                         │
+  │  • Auto-flags only statistical outliers (overlaps, 0/1/14+ blocks)  │
+  │  • Recover pruned OCR lines (L), Split (S/C), Merge (M), Verify     │
+  └───────────────────────────────┬─────────────────────────────────────┘
+                                  │  (Click "Export DKIE")
+                                  ▼
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │ STAGE 2: Downstream DKIE Research Bridge (exports\)                 │
+  │  • exports\label_studio_stage1.json (Stage 2 fine-grained tagging)  │
+  │  • exports\dkie_blocks_layoutlm.jsonl (block crops, [0–1000] boxes) │
+  │    ├──► Benchmark A: PLBR (Closed-Set SSL: SMBR + DBAA)             │
+  │    └──► Benchmark B: SRE  (Class-Missing SSL: PPE + SR)             │
+  └─────────────────────────────────────────────────────────────────────┘
