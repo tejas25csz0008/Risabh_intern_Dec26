@@ -735,7 +735,6 @@ Sample record from `exports/dkie_blocks_layoutlm.jsonl`:
 ## 9. Standalone / Auxiliary Scripts
 
 - **[autoannotate.py](autoannotate.py)** *(present in workspace, outside the two conversations)*: A standalone batch image-tagging utility using `google-genai` (`gemini-3.5-flash-lite`, requires `GEMINI_API_KEY`) that generates structured Pydantic metadata (`caption`, `category`, `tags`, `objects`) for images in `03/` and embeds them into EXIF (`ImageDescription`, `XPKeywords`, `UserComment`) or PNG `tEXt` chunks inside `annotated_03/` with exponential backoff and resume support. Not part of the offline 2-phase DKIE block pipeline.
-- **[mn.txt](mn.txt)**: Concise ASCII architecture diagram summarizing Stages 0 → 1 → 1.5 → 2 of Track B.
 
 ---
 

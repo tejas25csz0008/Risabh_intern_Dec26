@@ -45,6 +45,5 @@ flowchart LR
 | `docs/images/` | Curated progression & case-study images (2.77 MB) |
 | `Dataset_*.xlsx` | Track A input sheet and verified output workbooks |
 | `pipeline_logs_100/` | `03_first100` Stage 0 summary & outlier queue |
-| `mn.txt` | Compact ASCII pipeline diagram |
 
 *Raw datasets (`01/`–`03/`), zip archives, `.venv_local/`, bulk JSON/image outputs, large exports, copyrighted research PDFs, and personal files are excluded via `.gitignore`.*
