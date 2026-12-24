@@ -1,56 +1,41 @@
+<div align="center">
+
 # Product Back-Label DKIE & Image Verification Pipeline
 
-Local, GPU-safe (**4 GB VRAM**) pipeline for verifying source URLs and extracting clean, class-agnostic text blocks from product back-label images for **Class-Missing Semi-Supervised (CMSS) DKIE** research (**PLBR**, *IEEE TKDE 2024* & **SRE**, *Information Processing & Management 2026*).
+**Local, GPU-safe (4 GB VRAM) pipeline for source URL verification and class-agnostic text-block extraction**  
+Built for **Class-Missing Semi-Supervised (CMSS) DKIE** research — **PLBR** (*IEEE TKDE 2024*) & **SRE** (*IPM 2026*)
 
-For full research theory, schemas, benchmarks, and audit notes, see [DOCUMENTATION.md](DOCUMENTATION.md).
+![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-FP32%20%2F%20CUDA-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)
+![OpenCV](https://img.shields.io/badge/OpenCV-CIELAB%20%2B%20Dewarp-5C3EE8?style=for-the-badge&logo=opencv&logoColor=white)
+![VRAM](https://img.shields.io/badge/Peak%20VRAM-~1.2%20GB%20(4%20GB%20Safe)-10B981?style=for-the-badge)
+![Offline](https://img.shields.io/badge/Mode-100%25%20Local%20%26%20Offline-0EA5E9?style=for-the-badge)
+
+[Architecture](#-end-to-end-pipeline-architecture) · [Track A (`autocheck.py`)](#-deep-dive-track-a--inside-autocheckpy) · [OCR & 5 Specialists](#-deep-dive-stage-0-ocr-phases--stage-1-five-specialists) · [Visual Results](#-visual-walkthrough-raw-image--final-outcome) · [Quick Setup](#-quick-setup--universal-cli) · [Full Docs](DOCUMENTATION.md)
+
+</div>
 
 ---
 
-## End-to-End Pipeline Architecture
+| URL Rows Checked | Match Rate (`≥50%`) | Images Processed | Speed (RTX 2050) | vs. VLM SoM | Live Verified Blocks |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| **919** | **693 TRUE** *(99.4% of OK)* | **923** | **~1.99 s / img** | **~26× faster** | **109** *(8,471 blocks)* |
+
+---
+
+## 🏗️ End-to-End Pipeline Architecture
 
 Every stage communicates through **immutable, schema-validated JSON contracts** so downstream grouping, review, and export stages never re-run OCR or invent text.
 
-```mermaid
-flowchart TD
-    RAW["Raw Product Photos"]
-
-    subgraph TrackA["Track A: Image-to-URL Verification"]
-        XLSX["Dataset_Image_URL_.xlsx"] --> AC["autocheck.py (Full-Res RGB Pixel Diff)"]
-        RAW --> AC
-        AC --> XOUT["Dataset_final_Results.xlsx"]
-    end
-
-    subgraph TrackB["Track B: Two-Phase Local DKIE Block Pipeline"]
-        RAW --> S0["Stage 0: run_complete_pipeline.py (EXIF → Pass 1 → ROI → Dewarp → CLAHE Pass 2 → Dedup)"]
-        S0 --> C0["Contract 1: Immutable OCR Line Pool + 4-pt Polygons"]
-        C0 --> P1["Stage 1 · Phase 1: Vision Specialists (~1.2 GB Peak VRAM)"]
-        RAW --> P1
-        P1 --> V["1. OpenCV Panelizer · 3. Table-Transformer · 4. Docling Heron-101 & Egret-XLarge"]
-        V --> UN["VRAM Handoff: unload() → gc.collect() → empty_cache()"]
-        UN --> P2["Stage 1 · Phase 2: 5. mDeBERTa-v3 XNLI (FP32, 100 languages)"]
-        P2 --> ASM["XY-Cut Reading Order + cv2.minAreaRect + Atomic JSON Write"]
-        ASM --> C1["Contract 2: Block Topology JSON + Previews"]
-        C1 --> S15["Stage 1.5: block_editor.py (Human Outlier Review)"]
-        C0 -. "Dual-pool raw OCR recovery (L)" .-> S15
-        S15 --> E["Stage 2 Exports: Label Studio JSON + LayoutLMv3 JSONL"]
-    end
-```
+![Product Back-Label DKIE & URL Verification Pipeline](docs/images/pipeline_overview.png)
 
 ---
 
-## Deep Dive: Track A — Inside `autocheck.py`
+## 🔎 Deep Dive: Track A — Inside `autocheck.py`
 
 Track A runs **independently** of the OCR/DKIE pipeline to verify that each local product photo matches its recorded online `Source URL` in `Dataset_Image_URL_.xlsx`.
 
-```mermaid
-flowchart LR
-    ROW["Excel Row (Filename, Source URL)"] --> CHK{"URL & local file exist?"}
-    CHK -- No --> MISS["Log Missing URL / Missing Local File"]
-    CHK -- Yes --> LOAD["Load local + HTTP bytes into RAM (OpenCV full-res color)"]
-    LOAD --> RES["If sizes differ: upscale smaller (cv2.INTER_CUBIC)"]
-    RES --> DIFF["float32 mean |img1 - img2| across RGB channels"]
-    DIFF --> SCORE["Similarity (%) >= 50.0 -> Match + Status"]
-```
+![Track A autocheck.py Flowchart](docs/images/autocheck_flow.png)
 
 1. **Load & Slice (`main`):** Reads sheet `Dataset` from `Dataset_Image_URL_.xlsx`, locates `START_FILENAME` (`"Amazon_1.jpg"`), and slices from that row onward (`df.loc[matches[0]:]`).
 2. **Pre-Download Validation (`compare_row`):** Immediately returns `Missing URL` if `Source URL` is blank/`NaN`, or `Missing Local File` if the `.jpg` is absent in `IMAGES_FOLDER` (`./03`)—avoiding wasted network calls.
@@ -70,7 +55,11 @@ flowchart LR
 
 ---
 
-## Deep Dive: Stage 0 — Multi-Phase OCR Internals (`run_complete_pipeline.py`)
+## 🧠 Deep Dive: Stage 0 OCR Phases & Stage 1 Five Specialists
+
+![Stage 0 OCR Phases & Stage 1 Five-Specialist Architecture](docs/images/ocr_specialists_detail.png)
+
+### Stage 0 — Multi-Phase OCR Internals (`run_complete_pipeline.py`)
 
 Stage 0 produces the **immutable OCR pool** using **OpenCV + RapidOCR (DBNet + SVTR via ONNX Runtime) + Paddle PP-DocLayout**. Every photo passes through six internal phases:
 
@@ -94,7 +83,7 @@ Stage 0 produces the **immutable OCR pool** using **OpenCV + RapidOCR (DBNet + S
 
 ---
 
-## Deep Dive: Stage 1 — The 5 Specialists (`specialist_blocks_pipeline.py`)
+### Stage 1 — The 5 Specialists (`specialist_blocks_pipeline.py`)
 
 To fit on a **4 GB VRAM** GPU, Stage 1 runs in **two sequential phases per chunk** (`--chunk-size 150` default): all vision models load, predict, and completely unload before the language model enters VRAM.
 
@@ -145,7 +134,7 @@ Orphan single-line headings (`<= 4` words, matching background `ΔE < 16.0`) re-
 
 ---
 
-## Visual Walkthrough: Raw Image → Final Outcome
+## 🖼️ Visual Walkthrough: Raw Image → Final Outcome
 
 ### `Amazon_1.jpg` (`22 → 12 → 7` Verified Blocks · `96.56%` URL Match)
 
@@ -163,7 +152,7 @@ Additional case studies: [Amazon_101 (tilted rotated boxes)](docs/images/case_Am
 
 ---
 
-## Quick Setup & Universal CLI
+## ⚡ Quick Setup & Universal CLI
 
 Requires **Python 3.10+** (tested on 3.13) and optionally a CUDA GPU for Stage 1 (CPU works with `--cpu`).
 

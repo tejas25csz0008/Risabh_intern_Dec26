@@ -34,6 +34,10 @@ All file counts, CLI flags, thresholds, metrics, and schemas below have been cro
 
 This project builds and verifies a **product back-label dataset** (Amazon, eBay, and Ebid product photos) for **semi-supervised Document Key Information Extraction (DKIE)** research, designed to benchmark **PLBR** (*IEEE TKDE*, 2024) and **SRE** (*Information Processing & Management*, 2026) under resource-constrained local hardware (**NVIDIA RTX 2050, 4 GB VRAM**, Windows PowerShell 5.1).
 
+![Product Back-Label DKIE & URL Verification Pipeline](docs/images/pipeline_overview.png)
+
+![Stage 0 OCR Phases & Stage 1 Five-Specialist Architecture](docs/images/ocr_specialists_detail.png)
+
 ```mermaid
 flowchart TD
     subgraph TrackA["Track A: Source Provenance Verification"]
@@ -164,6 +168,8 @@ Verify whether local product photos stored in `./03` match their corresponding o
 | **4. Full-Res RGB Pixel Diff *(current on disk)*** | OpenCV color (`IMREAD_COLOR`), bicubic upscaling of the smaller image (`cv2.INTER_CUBIC`), float32 mean absolute pixel difference across RGB channels | Single intuitive similarity score without downscaling, minimal dependencies (`opencv-python`, `numpy`, `pandas`, `openpyxl`, `requests`, `tqdm`), and fast parallel execution. |
 
 ### 4.3 Current Implementation (`autocheck.py`)
+
+![Track A autocheck.py Flowchart](docs/images/autocheck_flow.png)
 
 [autocheck.py](autocheck.py) computes:
 
